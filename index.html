@@ -15,6 +15,7 @@
                 <li><a href="#features">Features</a></li>
                 <li><a href="#metrics">Metrics</a></li>
                 <li><a href="#install">Install</a></li>
+                <li><a href="#security">Security</a></li>
                 <li><a href="#configuration">Configuration</a></li>
                 <li><a href="#platforms">Platforms</a></li>
                 <li><a href="#docs">Docs</a></li>
@@ -33,21 +34,19 @@
 
     <section class="hero">
         <div class="hero__container">
-            <div class="hero__badge">Version: v2.3.0</div>
+            <div class="hero__badge">Version: v3.0.0</div>
             <h1 class="hero__title">Network Monitoring<br>Made Easy.</h1>
-            <p class="hero__subtitle">A local network monitoring system that detects network hosts,
-                tracks their availability, and measures latency, packet loss, and jitter. It continuously
-                collects metrics and evaluates configurable alert rules in real time.</p>
+            <p class="hero__subtitle">A local network monitoring tool that discovers hosts, tracks availability, and monitors network performance.</p>
             <div class="hero__cta">
                 <a href="#install" class="btn btn--primary btn--lg">Get Started</a>
                 <a href="#features" class="btn btn--outline btn--lg">See Features</a>
             </div>
-            <div class="hero__stats">
+            <!-- <div class="hero__stats">
                 <div class="hero__stat"><span>1</span> star</div>
                 <div class="hero__stat"><span>100+</span> Monthly PyPI Downloads</div>
                 <div class="hero__stat"><span>MIT</span> License</div>
                 <div class="hero__stat"><span>3.12+</span> Python</div>
-            </div>
+            </div> -->
         </div>
     </section>
 
@@ -90,14 +89,29 @@
                     <p>Persists devices, recorded metrics, alert states, and alert events in a custom SQL database.</p>
                 </div>
                 <div class="feature-card fade-in">
-                    <div class="feature-card__icon">&#128187;</div>
-                    <h3>Database Access from the CLI</h3>
-                    <p>Accepts a positional argument for easier access to the database straight from the command line.</p>
+                    <div class="feature-card__icon">&#128221;</div>
+                    <h3>Diagnostics Manager</h3>
+                    <p>Preserves, collects, and handles the application's issues and sends them to the user to resolve.</p>
                 </div>
                 <div class="feature-card fade-in">
-                    <div class="feature-card__icon">&#128221;</div>
-                    <h3>Diagnostic Manager</h3>
-                    <p>Preserves, collects, and display issues to user through the dashboard UI. Resolve basic configuration issues automatically.</p>
+                    <div class="feature-card__icon">&#128274;</div>
+                    <h3>Password-Protected Dashboard</h3>
+                    <p>A login page protects the web dashboard. Passwords are stored as Argon2id hashes, and sessions expire automatically.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-card__icon">&#127760;</div>
+                    <h3>Multiple Networks</h3>
+                    <p>Group targets into named networks, each with its own source address and scan interval. Edit them in <code>config.json</code> or on the Settings page.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-card__icon">&#128197;</div>
+                    <h3>Data Retention</h3>
+                    <p>Automatically remove old metric and availability data after a configurable number of days.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-card__icon">&#128737;</div>
+                    <h3>Security Logging</h3>
+                    <p>Logins, failed logins, moved devices, and MAC address changes are written to the log as security events.</p>
                 </div>
             </div>
         </div>
@@ -141,19 +155,20 @@
 source venv/bin/activate
 pip install woninet
 sudo setcap cap_net_raw=eip venv/bin/python3
+woninet --set-password
 woninet --help</code></pre>
                     </div>
-                    <p class="install-card__note">Without the capability, Woninet falls back to the system <code>ping</code> command. Create the environment without <code>--copies</code> in that case.</p>
+                    <p class="install-card__note">Create the dashboard password before the first start (see <a href="#security">Dashboard login</a>). Without the capability, Woninet falls back to the system <code>ping</code> command. Create the environment without <code>--copies</code> in that case.</p>
                 </div>
                 <div class="install-card fade-in">
                     <h3>Docker (Linux only)</h3>
-                    <p>Clone the repository and run the build script. It starts the stack and prints the device's private IP address.</p>
+                    <p>Clone the repository and run the build script. It builds the image, asks for the dashboard password on the first run, starts the container, and prints the localhost address.</p>
                     <div class="code-block">
                         <button class="code-block__copy" type="button" aria-label="Copy code">Copy</button>
 <pre><code>chmod +x build_docker.sh
 sudo ./build_docker.sh</code></pre>
                     </div>
-                    <p class="install-card__note">Open the printed address in your browser using the default port <code>8080</code>.</p>
+                    <p class="install-card__note">Open <code>http://127.0.0.1:8080</code> in your browser. To change the password later, run <code>sudo docker compose run --rm woninet --config /data/config.json --set-password</code>.</p>
                 </div>
                 <div class="install-card fade-in">
                     <h3>From source</h3>
@@ -166,6 +181,7 @@ python3 -m venv --copies ../venv
 source ../venv/bin/activate
 pip3 install .
 sudo setcap cap_net_raw=eip ../venv/bin/python3
+woninet --set-password
 woninet --version</code></pre>
                     </div>
                     <p class="install-card__note">Running with <code>sudo</code> instead of granting the capability is possible but discouraged for security reasons.</p>
@@ -174,10 +190,40 @@ woninet --version</code></pre>
         </div>
     </section>
 
+    <section class="security" id="security">
+        <div class="container">
+            <div class="section-header">
+                <h2>Dashboard login</h2>
+                <p>The dashboard sits behind a login page. There is one account, <code>admin</code>, and there is no sign-up.</p>
+            </div>
+            <div class="config__layout">
+                <div class="code-block fade-in">
+                    <button class="code-block__copy" type="button" aria-label="Copy code">Copy</button>
+<pre><code># Create or change the admin password
+woninet --set-password
+
+# In scripts, pipe it in from a secret store
+pass show woninet | woninet --set-password</code></pre>
+                </div>
+                <div class="config__details fade-in">
+                    <h3>How it works</h3>
+                    <ul class="config__list">
+                        <li><strong>Passwords:</strong> at least 15 characters, and any characters are allowed, so a passphrase works well. Easily guessed passwords are refused.</li>
+                        <li><strong>Storage:</strong> the Argon2id hash and login sessions are kept in <code>auth.db</code>, a SQLite file next to <code>config.json</code>, separate from the monitoring database. Use <code>--auth-db</code> to choose another path.</li>
+                        <li><strong>Sessions:</strong> <code>--session-idle-minutes</code> (default <code>30</code>, minimum <code>5</code>) and <code>--session-max-hours</code> (default <code>12</code>) control automatic logout.</li>
+                        <li><strong>Failed logins:</strong> each one is logged with the user name and client address. After 10 failures within a minute, a client has to wait.</li>
+                        <li><strong>Network access:</strong> the default host is bound to localhost. Remote access through the optional <code>--host</code> flag requires TLS.</li>
+                    </ul>
+                    <p class="config__hint">Run <code>--set-password</code> again to change or reset the password. This logs out every session, and no restart is needed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="configuration" id="configuration">
         <div class="container">
             <div class="section-header">
-                <h2>Simple JSON configuration</h2>
+                <h2>JSON configuration</h2>
                 <p>Alert rules and monitoring settings live in a single <code>config.json</code> loaded at startup.</p>
             </div>
             <div class="config__layout">
@@ -190,10 +236,21 @@ woninet --version</code></pre>
     },
     "database": {
         "type": "sqlite",
-        "path": "woninet.db"
+        "path": "woninet.db",
+        "metric_retention_days": 30,
+        "availability_retention_days": 90
     },
-    "target_ip_list": [
-        "192.168.1.1", "192.168.1.10", "192.168.1.20-30"
+    "networks": [
+        {
+            "name": "default",
+            "targets": ["192.168.1.1", "192.168.1.10", "192.168.1.20-30"]
+        },
+        {
+            "name": "office",
+            "targets": ["10.0.1.1-50"],
+            "source": "10.0.1.5",
+            "interval": 30
+        }
     ],
     "alert_rules": [
         {
@@ -221,13 +278,15 @@ woninet --version</code></pre>
                         <li><code>max_workers</code>: maximum number of worker threads used to send ICMP pings.</li>
                         <li><code>database.type</code>: <code>sqlite</code> or <code>postgresql</code>.</li>
                         <li><code>database.path</code>: a file path for SQLite, or a connection URL for PostgreSQL.</li>
-                        <li><code>target_ip_list</code>: a single address, a list of addresses, or a range such as <code>192.168.1.1-100</code>.</li>
+                        <li><code>database.metric_retention_days</code> and <code>database.availability_retention_days</code>: days to keep metric and availability data. <code>0</code> disables automatic removal.</li>
+                        <li><code>networks</code>: groups of targets. Each has a unique <code>name</code>, a list of <code>targets</code> (addresses or ranges such as <code>192.168.1.1-100</code>), and optionally a <code>source</code> address and a scan <code>interval</code> in seconds (<code>0</code> to <code>3600</code>).</li>
                         <li><code>alert_rules</code>: a list of rules, each with a <code>metric</code>, <code>threshold</code>, and <code>consecutive_checks</code>.</li>
                     </ul>
                     <div class="callout">
                         <strong>Using PostgreSQL?</strong> Keep credentials out of <code>config.json</code>. Define <code>WONINET_DATABASE_URL</code> in a <code>.env</code> file in the project root; it overrides <code>database.path</code>.
                     </div>
                     <p class="config__hint">Use <code>--config</code> to load a different file. When installed from PyPI, Woninet creates a default <code>config.json</code> for you.</p>
+                    <p class="config__hint"><strong>Upgrading?</strong> The <code>target_ip_list</code> setting no longer exists. Woninet moves its addresses into a network named <code>default</code> at startup and saves the old file as <code>config.json.bak</code>.</p>
                 </div>
             </div>
         </div>
@@ -247,11 +306,17 @@ woninet --version</code></pre>
                     <tbody>
                         <tr><td>Linux</td><td><code>icmplib</code> (recommended) or system <code>ping</code> (fallback)</td><td><code>cap_net_raw</code> on the interpreter, or root</td></tr>
                         <tr><td>macOS</td><td>Untested</td><td>Untested</td></tr>
-                        <tr><td>Windows</td><td>Untested</td><td>Untested</td></tr>
+                        <tr><td>Windows</td><td><code>icmplib</code> (recommended) or system <code>ping</code> (fallback)</td><td>Untested</td></tr>
                     </tbody>
                 </table>
             </div>
-            <p class="section-note">macOS and Windows have not been tested, so behavior there is not guaranteed. Feedback and bug reports are welcome. Docker deployment is available on Linux only. Monitoring is currently limited to a single /24 subnet.</p>
+            <p class="section-note">macOS and Windows have not been extensively tested, so behavior there is not guaranteed. Feedback and bug reports are welcome. Docker deployment is available on Linux only. Monitoring is currently limited to a single /24 subnet.</p>
+            <div class="callout">
+                <strong>Windows Python compatibility:</strong> When using Psycopg's binary distribution, use standard CPython. Free-threaded Python builds (identified by the <code>t</code> ABI tag, such as <code>cp314t</code>) may not have compatible <code>psycopg-binary</code> wheels available. If installation fails with a <code>psycopg-binary</code> distribution error, check your Python build and consider using standard CPython instead.
+            </div>
+            <div class="callout">
+                <strong>Known issue:</strong> Woninet identifies a device by its IP address. If DHCP gives a device a new address, its record may move, but its history does not follow. Give devices you want to track over time a DHCP reservation in your router, and check <code>SECURITY</code> log entries about moved devices or changed MAC addresses.
+            </div>
         </div>
     </section>
 
@@ -287,12 +352,13 @@ woninet --version</code></pre>
             <div class="footer__grid">
                 <div>
                     <div class="footer__logo">Woninet</div>
-                    <p>A local network monitoring system.</p>
+                    <p>A local network monitoring tool.</p>
                 </div>
                 <div>
                     <h4>Product</h4>
                     <a href="#features">Features</a>
                     <a href="#install">Install</a>
+                    <a href="#security">Dashboard login</a>
                     <a href="https://github.com/woninet/woninet/blob/dev/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
                 </div>
                 <div>
@@ -307,7 +373,7 @@ woninet --version</code></pre>
                     <a href="https://github.com/woninet/woninet/blob/dev/LICENSE" target="_blank" rel="noopener">MIT License</a>
                 </div>
             </div>
-            <div class="footer__bottom">&copy; 2026 Woninet. Released under the MIT License. |
+            <div class="footer__bottom">&copy; 2026-2027 Woninet. Released under the MIT License. |
                 Template inspired by <a href="https://github.com/deDavil/modern-landing-template" target="_blank" rel="noopener" style="display: inline; text-decoration: underline;">Davis Benefelds</a>.
             </div>
         </div>

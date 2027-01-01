@@ -148,7 +148,7 @@ code {
 
 /* Tables */
 .metrics, .platforms { padding: 5rem 0; background: var(--color-surface); }
-.platforms { background: var(--color-bg); }
+.platforms .callout { max-width: 760px; margin: 1.5rem auto 0; }
 .table-wrap {
     max-width: 880px; margin: 0 auto; overflow-x: auto;
     border: 1px solid var(--color-border); border-radius: var(--radius);
@@ -193,7 +193,8 @@ code {
 .code-block__copy:hover { background: rgba(255,255,255,0.2); }
 
 /* Configuration */
-.configuration { padding: 5rem 0; background: var(--color-surface); }
+.security { padding: 5rem 0; background: var(--color-surface); }
+.configuration { padding: 5rem 0; }
 .config__layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start; }
 .config__details h3 { font-size: 1.15rem; margin-bottom: 1rem; }
 .config__list { list-style: none; margin-bottom: 1.25rem; }
